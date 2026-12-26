@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette */
+  --color-sky: #fff4e6;
+  --color-paper: #ffffff;
+  --color-ice: #ffd9a8;
+  --color-ocean: #c4561a;
+  --color-navy: #2b1d14;
+  --color-slate: #6b5546;
+  --color-frost: #f1e2cf;
+
+  /* Warm room palette */
+  --color-cream: #fff4e6;
+  --color-orange: #f59e4b;
+  --color-lavender: #b9a6f0;
+  --color-pink: #f4a6c0;
+  --color-lime: #c6f36b;
+  --color-sun: #ffc93c;
+  --color-brick: #2b1d14;
+
+  /* Legacy names mapped onto the palette so older classes keep working. */
+  --color-void: #fff4e6;
+  --color-night: #ffffff;
+  --color-deep: #f1e2cf;
+  --color-ink: #2b1d14;
+  --color-mist: #6b5546;
+  --color-dim: #5e7383;
+  --color-line: #f1e2cf;
+  --color-line-strong: #e6cfb3;
+  --color-blue: #c4561a;
+  --color-violet: #2b1d14;
+  --color-cyan: #c4561a;
+  --color-ok: #2a7a52;
+  --color-err: #b83a3a;
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-caveat), "Comic Sans MS", cursive;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-pulse-dot: pulse-dot 2.4s ease-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-scroll-cue: scroll-cue 2.2s var(--ease-out-expo) infinite;
+  --animate-spin-slow: spin 40s linear infinite;
+}
+
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgb(42 122 82 / 0.5); }
+  70%, 100% { box-shadow: 0 0 0 10px rgb(42 122 82 / 0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+@keyframes scroll-cue {
+  0% { transform: translateY(-100%); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(220%); opacity: 0; }
+}
+
+:root {
+  color-scheme: light;
+  --nav-h: 4.5rem;
+}
+
+/* The page background lives on <html> so the fixed -z-10 scene layer paints
+   above it. A body background would cover negative-z content. */
+html {
+  /* --scene-bg is updated from the 3D frame loop (or the fallback) per section. */
+  --scene-bg: #f59e4b;
+  background:
+    radial-gradient(120% 90% at 70% 10%, color-mix(in oklab, var(--scene-bg) 55%, white) 0%, transparent 70%),
+    linear-gradient(160deg, color-mix(in oklab, var(--scene-bg) 70%, white) 0%, var(--scene-bg) 100%);
+  background-attachment: fixed;
+  overflow-x: clip;
+  scroll-padding-top: var(--nav-h);
+  -webkit-text-size-adjust: 100%;
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+
+body {
+  background: transparent;
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection { background: var(--color-sun); color: var(--color-navy); }
+
+:focus-visible {
+  outline: 2px solid var(--color-ocean);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+section[id] { scroll-margin-top: var(--nav-h); }
+
+@utility container-x {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) { padding-inline: 2.5rem; }
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-slate);
+}
+
+/* Paper card: white sheet, frost edge, soft navy shadow. */
+@utility glass {
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid var(--color-frost);
+  box-shadow:
+    0 1px 2px rgb(43 29 20 / 0.06),
+    0 14px 34px -14px rgb(43 29 20 / 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-navy) 0%, #8a3b12 45%, var(--color-ocean) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility hairline {
+  background: linear-gradient(90deg, transparent, var(--color-line-strong), transparent);
+  height: 1px;
+}
+
+/* Strip of masking tape with torn ends. */
+@utility tape {
+  position: absolute;
+  width: 6.5rem;
+  height: 1.9rem;
+  background: rgb(255 217 168 / 0.62);
+  box-shadow: 0 1px 2px rgb(43 29 20 / 0.08);
+  clip-path: polygon(4% 12%, 0 28%, 5% 42%, 0 60%, 6% 76%, 0 100%, 100% 100%, 96% 72%, 100% 55%, 95% 32%, 100% 0, 0 0);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@utility heading-script {
+  font-family: var(--font-script);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 0.95;
+}
+
+/* Faint ruled-paper lines for notebook-style cards. */
+@utility ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 1.95rem,
+    rgb(255 217 168 / 0.35) 1.95rem,
+    rgb(255 217 168 / 0.35) 2rem
+  );
+}
+
+/* Subtle paper grain. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Scroll-scrubbed text reveal (useScrubReveal). */
+[data-reveal] > span { will-change: opacity; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .intro-overlay { display: none; }
+}
+
+/* Intro overlay: leaves as soon as the scene (3D or static) is ready, which
+   sets html[data-loaded]. The 4s delay is a safety net if that never comes. */
+.intro-overlay { animation: intro-out 0.9s var(--ease-out-expo) 4s forwards; }
+html[data-loaded] .intro-overlay { animation: intro-out 0.7s var(--ease-out-expo) forwards; }
+.intro-logo { animation: intro-logo 2.6s var(--ease-out-expo) both; }
+.intro-name { animation: intro-name 1.2s var(--ease-out-expo) 0.4s both; }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-logo {
+  0% { transform: scale(0.85); }
+  70% { transform: scale(1); }
+  100% { transform: scale(1.04); }
+}
+@keyframes intro-name {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+
+/* Torn paper edge for section labels. */
+@utility torn {
+  clip-path: polygon(0 4%, 6% 0, 14% 5%, 22% 1%, 31% 6%, 40% 2%, 49% 7%, 58% 1%, 67% 5%, 76% 0, 85% 6%, 93% 2%, 100% 5%, 98% 18%, 100% 32%, 97% 47%, 100% 62%, 97% 78%, 100% 93%, 92% 100%, 83% 95%, 74% 100%, 64% 96%, 55% 100%, 45% 95%, 36% 100%, 26% 96%, 17% 100%, 8% 95%, 0 100%, 3% 84%, 0 68%, 2% 52%, 0 36%, 3% 20%);
+}
+
+/* Lime sticker label with a die-cut white border. */
+@utility sticker {
+  background: var(--color-lime);
+  color: var(--color-brick);
+  border: 3px solid white;
+  border-radius: 0.75rem;
+  box-shadow: 0 6px 14px -6px rgb(43 29 20 / 0.45);
+}
+
+/* Big white display type that sits directly on the gradient. */
+@utility poster {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  line-height: 0.85;
+  color: white;
+  text-shadow: 0 6px 30px rgb(43 29 20 / 0.18);
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+.sway { transform-origin: 50% 0; animation: sway 5.5s ease-in-out infinite; }
+
+@keyframes caret { 50% { opacity: 0; } }
+.caret::after { content: ""; display: inline-block; width: 0.08em; height: 0.9em; margin-left: 0.06em; vertical-align: -0.08em; background: currentColor; animation: caret 1s steps(1) infinite; }
+
+@keyframes cube-spin {
+  from { transform: rotateX(-24deg) rotateY(0deg); }
+  to { transform: rotateX(-24deg) rotateY(360deg); }
+}
+.intro-cube { transform-style: preserve-3d; animation: cube-spin 3.2s linear infinite; }
+.intro-cube > span { position: absolute; inset: 0; border-radius: 6px; }
+
