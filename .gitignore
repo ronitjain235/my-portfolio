@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw 3D asset downloads (scripts/build-house-assets.mjs)
+/assets-src/
