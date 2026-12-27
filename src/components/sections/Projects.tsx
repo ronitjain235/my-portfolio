@@ -1,139 +1,146 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Lock, Sparkles } from "lucide-react";
-import { useRef, useState } from "react";
-import { projects } from "@/data/projects";
+import { ArrowUpRight, Lock, Sparkles } from "lucide-react";
+import { projects, type Project } from "@/data/projects";
 import { GithubIcon } from "@/components/ui/BrandIcons";
-import { PaperCard } from "@/components/ui/PaperCard";
-import { TornHeader } from "@/components/ui/TornHeader";
-import { useScrubReveal } from "@/lib/useScrubReveal";
+import { Stage, StageHeading } from "@/components/ui/Stage";
 import { sceneState } from "@/components/three/sceneState";
 
-const navBtn =
-  "grid size-12 place-items-center rounded-full bg-white text-brick shadow-[0_8px_20px_-8px_rgb(43_29_20/0.5)] transition-transform hover:-translate-y-0.5 active:translate-y-0";
-
-export function Projects() {
-  const ref = useRef<HTMLElement>(null);
-  useScrubReveal(ref);
-  const [i, setI] = useState(0);
-  const project = projects[i];
-  const comingSoon = project.status === "coming-soon";
-
-  const go = (d: number) => {
-    const next = (i + d + projects.length) % projects.length;
-    setI(next);
-    sceneState.projectIndex = next;
-  };
-
+/** Generated cover art from the project's palette and motif (no screenshots exist yet). */
+function Cover({ p }: { p: Project }) {
+  const [a, b] = p.palette;
+  const gid = `cover-${p.slug}`;
   return (
-    <section ref={ref} id="projects" aria-labelledby="projects-title" className="relative flex min-h-[100svh] items-center py-28">
-      <div className="container-x w-full">
-        <TornHeader id="projects" color="#ffffff">
-          Projects
-        </TornHeader>
+    <svg viewBox="0 0 320 120" aria-hidden className="block h-24 w-full md:h-28" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={a} />
+          <stop offset="1" stopColor={b} />
+        </linearGradient>
+      </defs>
+      <rect width="320" height="120" fill={`url(#${gid})`} />
+      <g fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="2">
+        {p.motif === "orbit" && (
+          <>
+            <circle cx="240" cy="60" r="18" fill="#fff" fillOpacity="0.8" stroke="none" />
+            <ellipse cx="240" cy="60" rx="58" ry="22" />
+            <ellipse cx="240" cy="60" rx="38" ry="40" transform="rotate(30 240 60)" />
+          </>
+        )}
+        {p.motif === "scan" && (
+          <>
+            <rect x="196" y="22" width="88" height="76" rx="10" />
+            <path d="M196 60h88" strokeDasharray="6 5" />
+            <circle cx="240" cy="60" r="16" fill="#fff" fillOpacity="0.5" stroke="none" />
+          </>
+        )}
+        {p.motif === "leaf" && (
+          <>
+            <path d="M200 96 C200 46 240 24 286 22 C286 70 256 96 200 96Z" fill="#fff" fillOpacity="0.35" />
+            <path d="M204 92 C230 70 256 50 280 28" />
+          </>
+        )}
+        {p.motif === "wave" && (
+          <path d="M180 60 q10 -30 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" strokeWidth="3" />
+        )}
+      </g>
+      <text x="20" y="98" fill="#2b1d14" fillOpacity="0.55" fontFamily="ui-monospace, monospace" fontSize="14">
+        {p.index}
+      </text>
+    </svg>
+  );
+}
 
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-16">
-          {/* Empty on purpose: the 3D monitor shows through this column on desktop. */}
-          <div aria-hidden className="hidden lg:block" />
+function ProjectCard({ p, i }: { p: Project; i: number }) {
+  const comingSoon = p.status === "coming-soon";
+  const show = () => {
+    sceneState.projectIndex = i;
+  };
+  return (
+    <li data-step onPointerEnter={show} onFocus={show} className="min-w-0">
+      <article className="panel flex h-full flex-col overflow-hidden" aria-labelledby={`project-${p.slug}`}>
+        <Cover p={p} />
+        <div className="flex flex-1 flex-col p-4 md:p-5">
+          <p className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-slate">
+            {p.period ?? (comingSoon ? "Coming soon" : "Ongoing")}
+          </p>
+          <h3 id={`project-${p.slug}`} className="mt-1 font-display text-xl font-bold leading-tight text-brick">
+            {p.title}
+          </h3>
+          <p className="mt-0.5 text-sm font-medium text-burnt">{p.tagline}</p>
+          <p className="mt-3 text-sm leading-relaxed text-slate">{p.description}</p>
 
-          <div
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") go(-1);
-              if (e.key === "ArrowRight") go(1);
-            }}
-          >
-            <div aria-live="polite">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={project.slug}
-                  initial={{ opacity: 0, x: 60, rotate: 4 }}
-                  animate={{ opacity: 1, x: 0, rotate: 0 }}
-                  exit={{ opacity: 0, x: -40, rotate: -3 }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <PaperCard tape="clip" stacked tilt="right" className="p-7 pt-9 md:p-9 md:pt-11">
-                    <p className="eyebrow flex items-center gap-3">
-                      <span className="text-burnt">
-                        {project.index} / {String(projects.length).padStart(2, "0")}
-                      </span>
-                      {project.period ?? (comingSoon ? "Coming soon" : "Ongoing")}
-                    </p>
-                    <h3 className="mt-3 font-display text-3xl font-bold leading-tight text-brick md:text-4xl">
-                      {project.title}
-                    </h3>
-                    <p className="mt-1 font-medium text-burnt">{project.tagline}</p>
-
-                    {project.stack.length > 0 && (
-                      <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technology stack">
-                        {project.stack.map((t) => (
-                          <li key={t} className="rounded-full bg-lavender/35 px-3 py-1 font-mono text-xs text-brick ring-1 ring-lavender">
-                            {t}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    <p data-reveal className="mt-5 leading-relaxed text-slate">{project.description}</p>
-
-                    {project.contribution.length > 0 && (
-                      <ul className="mt-4 space-y-1.5 text-sm text-slate">
-                        {project.contribution.slice(0, 3).map((c) => (
-                          <li key={c} className="flex gap-2.5">
-                            <span className="mt-2 size-1.5 shrink-0 rounded-full bg-burnt" />
-                            {c}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
-                      {project.live && (
-                        <a
-                          href={project.live}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group inline-flex items-center gap-2 rounded-full bg-brick px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-burnt"
-                        >
-                          Live site
-                          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                        </a>
-                      )}
-                      {project.github ? (
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-white px-5 py-2.5 text-sm text-brick hover:border-burnt"
-                        >
-                          <GithubIcon /> Source
-                        </a>
-                      ) : (
-                        <span className="inline-flex items-center gap-2 text-sm text-dim">
-                          {comingSoon ? <Sparkles className="size-3.5" /> : <Lock className="size-3.5" />}
-                          {comingSoon ? "Links coming soon" : "Source not public"}
-                        </span>
-                      )}
-                    </div>
-                  </PaperCard>
-                </motion.div>
-              </AnimatePresence>
+          {p.contribution.length > 0 && (
+            <div className="mt-3">
+              <p className="eyebrow text-[0.65rem]">My part</p>
+              <ul className="mt-1.5 space-y-1 text-sm leading-snug text-brick/90">
+                {p.contribution.slice(0, 2).map((c) => (
+                  <li key={c} className="flex gap-2">
+                    <span aria-hidden className="mt-[0.5em] size-1.5 shrink-0 rounded-full bg-burnt" />
+                    {c}
+                  </li>
+                ))}
+              </ul>
             </div>
+          )}
 
-            <div className="mt-8 flex items-center justify-center gap-5">
-              <button type="button" onClick={() => go(-1)} aria-label="Previous project" className={navBtn}>
-                <ChevronLeft className="size-5" />
-              </button>
-              <span className="font-mono text-sm font-medium text-brick">
-                {project.index} / {String(projects.length).padStart(2, "0")}
+          {p.stack.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
+              {p.stack.map((t) => (
+                <li key={t} className="rounded-full bg-lavender/30 px-2.5 py-1 font-mono text-[0.7rem] text-brick ring-1 ring-lavender">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+            {p.live && (
+              <a
+                href={p.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brick px-4 text-sm font-medium text-white transition-colors hover:bg-burnt"
+              >
+                Live site <ArrowUpRight className="size-4" aria-hidden />
+                <span className="sr-only">for {p.title} (opens in a new tab)</span>
+              </a>
+            )}
+            {p.github ? (
+              <a
+                href={p.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-white px-4 text-sm text-brick hover:border-burnt"
+              >
+                <GithubIcon /> Source
+                <span className="sr-only">for {p.title}</span>
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate">
+                {comingSoon ? <Sparkles className="size-3.5" aria-hidden /> : <Lock className="size-3.5" aria-hidden />}
+                {comingSoon ? "Links coming soon" : "Source not public"}
               </span>
-              <button type="button" onClick={() => go(1)} aria-label="Next project" className={navBtn}>
-                <ChevronRight className="size-5" />
-              </button>
-            </div>
+            )}
           </div>
         </div>
-      </div>
-    </section>
+      </article>
+    </li>
+  );
+}
+
+/** Stop at the monitor. Hovering or focusing a card puts it on the monitor. */
+export function Projects() {
+  return (
+    <Stage id="projects" side="right" wide hold="long">
+      <StageHeading id="projects" eyebrow={`04 · Projects · ${projects.length} builds`}>
+        Projects
+      </StageHeading>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {projects.map((p, i) => (
+          <ProjectCard key={p.slug} p={p} i={i} />
+        ))}
+      </ul>
+    </Stage>
   );
 }

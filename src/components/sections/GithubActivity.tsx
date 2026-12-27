@@ -2,7 +2,6 @@ import { ArrowUpRight, GitFork, Star } from "lucide-react";
 import { getGithubData, type ContributionDay } from "@/lib/github";
 import { profile } from "@/data/profile";
 import { GithubIcon } from "@/components/ui/BrandIcons";
-import { Reveal } from "@/components/ui/Reveal";
 
 const LANG_COLORS: Record<string, string> = {
   JavaScript: "#f1e05a",
@@ -71,7 +70,7 @@ export async function GithubActivity() {
 
   if (!data) {
     return (
-      <div className="glass rounded-lg p-8 text-slate">
+      <div data-step className="panel p-6 text-slate">
         <p className="mb-6">GitHub activity couldn&apos;t be loaded right now. You can browse it directly on GitHub.</p>
         <ProfileLink />
       </div>
@@ -81,9 +80,9 @@ export async function GithubActivity() {
   const totalLang = data.languages.reduce((s, l) => s + l.count, 0);
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[1fr_auto]">
-        <Reveal className="glass min-w-0 -rotate-[0.6deg] rounded-lg p-6 md:p-8">
+    <div className="space-y-4">
+      <div className="grid gap-4">
+        <div data-step className="panel min-w-0 p-5 md:p-6">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
             <h3 className="font-display text-xl font-medium text-navy">Contribution activity</h3>
             {data.contributions && (
@@ -106,9 +105,9 @@ export async function GithubActivity() {
           ) : (
             <p className="text-slate">The contribution calendar is unavailable right now.</p>
           )}
-        </Reveal>
+        </div>
 
-        <Reveal index={1} className="glass flex rotate-[0.8deg] flex-col justify-between gap-8 rounded-lg p-6 md:p-8 lg:w-80">
+        <div data-step className="panel flex flex-col justify-between gap-6 p-5 md:p-6">
           <dl className="grid grid-cols-2 gap-6">
             <div>
               <dt className="eyebrow text-[0.65rem]">Public repos</dt>
@@ -137,19 +136,19 @@ export async function GithubActivity() {
               <p className="mt-3 text-[0.7rem] text-dim">Primary language across public, non-fork repositories.</p>
             </div>
           )}
-          <ProfileLink className="justify-center" />
-        </Reveal>
+          <ProfileLink className="min-h-12 justify-center" />
+        </div>
       </div>
 
       {data.repos.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.repos.map((r, i) => (
-            <Reveal as="li" key={r.name} index={i % 3}>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {data.repos.slice(0, 4).map((r) => (
+            <li key={r.name} data-step>
               <a
                 href={r.html_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex h-full flex-col rounded-md border border-frost bg-paper p-5 shadow-[0_12px_28px_-16px_rgb(43_29_20/0.35)] transition-[border-color,transform] duration-500 ease-out-expo hover:-translate-y-1 hover:border-ocean"
+                className="panel group relative flex h-full flex-col p-4 transition-colors hover:border-ocean"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h4 className="break-all font-mono text-sm text-ink">{r.name}</h4>
@@ -167,7 +166,7 @@ export async function GithubActivity() {
                   <span className="flex items-center gap-1"><GitFork className="size-3.5" />{r.forks_count}</span>
                 </div>
               </a>
-            </Reveal>
+            </li>
           ))}
         </ul>
       )}
@@ -177,6 +176,6 @@ export async function GithubActivity() {
 
 export function GithubActivitySkeleton() {
   return (
-    <div className="glass h-64 animate-pulse rounded-lg" aria-label="Loading GitHub activity" />
+    <div className="panel h-64 animate-pulse" aria-label="Loading GitHub activity" />
   );
 }

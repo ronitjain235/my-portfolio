@@ -33,8 +33,11 @@ export function RJLogo({
   title = "Ronit Jain",
   delay = 0,
 }: Props) {
+  // `initial` must match between server and client, so it depends only on
+  // props. Reduced motion (known only on the client) just zeroes the timing.
   const reduce = useReducedMotion();
-  const draw = animate && !reduce;
+  const draw = animate;
+  const t = (duration: number, d: number) => (reduce ? { duration: 0, delay: 0 } : { duration, delay: d });
 
   const stroke = (i: number) =>
     draw
@@ -42,8 +45,8 @@ export function RJLogo({
           initial: { pathLength: 0, opacity: 0 },
           animate: { pathLength: 1, opacity: 1 },
           transition: {
-            pathLength: { duration: 1.1, ease: [0.65, 0, 0.35, 1] as const, delay: delay + i * 0.18 },
-            opacity: { duration: 0.2, delay: delay + i * 0.18 },
+            pathLength: { ...t(1.1, delay + i * 0.18), ease: [0.65, 0, 0.35, 1] as const },
+            opacity: t(0.2, delay + i * 0.18),
           },
         }
       : {};
@@ -77,7 +80,7 @@ export function RJLogo({
           style={{ transformOrigin: "32px 32px" }}
           initial={draw ? { rotate: -40, opacity: 0 } : false}
           animate={{ rotate: 0, opacity: 1 }}
-          transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: delay + 0.5 }}
+          transition={{ ...t(1.6, delay + 0.5), ease: [0.16, 1, 0.3, 1] }}
         >
           <ellipse
             cx="32"

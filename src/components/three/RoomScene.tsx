@@ -1,19 +1,36 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { PCFSoftShadowMap } from "three";
+import { useEffect, useState } from "react";
+import { PCFShadowMap } from "three";
 import { Room } from "./room";
 import { CameraRig } from "./CameraRig";
 import { sectionFrames } from "./sceneState";
 
-const h = sectionFrames.home;
+const h = sectionFrames.desktop.home;
+
+/** Stops rendering while the tab is hidden. */
+function useFrameloop() {
+  const [loop, setLoop] = useState<"always" | "never">("always");
+  useEffect(() => {
+    const on = () => setLoop(document.hidden ? "never" : "always");
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  return loop;
+}
 
 export default function RoomScene({ onReady }: { onReady?: () => void }) {
+  const frameloop = useFrameloop();
+  const [dpr] = useState<[number, number]>(() =>
+    typeof window !== "undefined" && window.innerWidth < 768 ? [1, 1.25] : [1, 1.5],
+  );
   return (
     <Canvas
-      shadows={{ type: PCFSoftShadowMap }}
-      dpr={[1, 1.5]}
-      camera={{ position: [h.cx, h.cy, h.cz], fov: 32, near: 0.1, far: 120 }}
+      frameloop={frameloop}
+      shadows={{ type: PCFShadowMap }}
+      dpr={dpr}
+      camera={{ position: [h.cx, h.cy, h.cz], fov: h.fov, near: 0.1, far: 120 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ camera }) => {
         camera.lookAt(h.lx, h.ly, h.lz);

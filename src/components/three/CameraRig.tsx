@@ -1,43 +1,39 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { Color, Fog, Vector3 } from "three";
-import { sceneState, sectionFrames } from "./sceneState";
+import { Fog, type PerspectiveCamera } from "three";
+import { sceneState, sectionFrames, type SceneTarget } from "./sceneState";
 
-const look = new Vector3();
-const pos = new Vector3();
-const liveLook = new Vector3(
-  sectionFrames.home.lx,
-  sectionFrames.home.ly,
-  sectionFrames.home.lz,
-);
-const fogColor = new Color();
+/** The live shot, eased toward sceneState.target every frame. */
+const live: SceneTarget = { ...sectionFrames.desktop.home };
+const KEYS = ["cx", "cy", "cz", "lx", "ly", "lz", "fov", "fx", "fy"] as const;
 
 /**
- * Eases the live camera toward the shared target (set by SceneDirector) and
- * adds a little mouse parallax. Fog follows the section's background color.
+ * Eases the camera toward the shot the scene director picked, adds a little
+ * mouse parallax, and shifts the frame so the subject lands where the shot
+ * asks (beside the content panel on desktop, above it on phones). Fog
+ * follows the section's background color.
  */
 export function CameraRig() {
   useFrame(({ camera, size, scene }, delta) => {
-    const k = 1 - Math.pow(0.03, delta);
+    const cam = camera as PerspectiveCamera;
     const t = sceneState.target;
     const p = sceneState.pointer;
-    const narrow = size.width < 768;
+    // Short smoothing: the target is already scrubbed by scroll, this only
+    // removes jitter from wheel steps.
+    const k = 1 - Math.pow(0.004, Math.min(delta, 0.1));
+    for (const key of KEYS) live[key] += (t[key] - live[key]) * k;
 
-    look.set(t.lx, t.ly, t.lz);
-    // Phones get a slightly wider shot so the room still reads behind cards.
-    pos.set(t.cx, t.cy, t.cz).sub(look).multiplyScalar(narrow ? t.narrow : 1).add(look);
-    pos.x += p.x * 0.3;
-    pos.y += -p.y * 0.18;
+    cam.position.set(live.cx + p.x * 0.22, live.cy - p.y * 0.12, live.cz);
+    cam.lookAt(live.lx, live.ly, live.lz);
 
-    camera.position.lerp(pos, k);
-    liveLook.lerp(look, k);
-    camera.lookAt(liveLook);
+    const w = size.width;
+    const h = size.height;
+    cam.fov = live.fov;
+    cam.setViewOffset(w, h, (0.5 - live.fx) * w, (0.5 - live.fy) * h, w, h);
+    cam.updateProjectionMatrix();
 
-    if (scene.fog instanceof Fog) {
-      fogColor.setRGB(t.r / 255, t.g / 255, t.b / 255, "srgb");
-      scene.fog.color.copy(fogColor);
-    }
+    if (scene.fog instanceof Fog) scene.fog.color.setRGB(t.r / 255, t.g / 255, t.b / 255, "srgb");
   });
 
   return null;

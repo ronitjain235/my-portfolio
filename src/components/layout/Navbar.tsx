@@ -15,7 +15,7 @@ function useActiveSection() {
   useEffect(() => {
     const ids = navItems.map((n) => n.id);
     // Sections not in the nav (github) map to their nearest nav parent.
-    const parent: Record<string, SectionId> = { education: "about", journey: "projects", github: "projects" };
+    const parent: Record<string, SectionId> = { journey: "projects", education: "projects", github: "projects" };
     const els = [...ids, ...Object.keys(parent)]
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
